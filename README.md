@@ -33,7 +33,7 @@ Starting with the simplest method that could work, and moving to a more complex 
 
 **When machine learning wins.** Fixed before any September score exists. Machine learning replaces the lookup only if, on September, all three hold:
 
-1. Its Brier score is at least about 5% lower than the lookup chosen on August.
+1. Its Brier score is at least 5% lower than the lookup chosen on August (ML Brier ≤ 0.95 × lookup Brier).
 2. It wins on enough September days in a daily sign test (5% significance level).
 3. Its calibration gap is no larger than the lookup's.
 
