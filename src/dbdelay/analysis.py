@@ -2,23 +2,53 @@
 
 import pandas as pd
 
-from dbdelay.config import DELAY_COLUMN, LATE_THRESHOLD_MIN, STOP_COLUMNS
+from dbdelay.config import (
+    CANCEL_COLUMN, DELAY_COLUMN, DROPPED_TRAIN_TYPES, LATE_THRESHOLD_MIN,
+    STOP_COLUMNS, TIMETABLE_KEY,
+)
 
 
-def prepare_stops(stops: pd.DataFrame) -> pd.DataFrame:
-    """Keep stops where lateness can be judged, and add an is_late flag."""
-    stops = stops[STOP_COLUMNS]
-    missing_delay = stops[DELAY_COLUMN].isna()
-    cancelled = stops["arrival_is_canceled"] | stops["departure_is_canceled"]
-    kept = stops[~missing_delay & ~cancelled].copy()
-
-    print(f"Total stops:                 {len(stops):,}")
-    print(f"Removed, no delay recorded:  {missing_delay.sum():,}")
-    print(f"Removed, cancelled:          {cancelled.sum():,}")
-    print(f"Kept (the rules can overlap): {len(kept):,}")
-
-    kept["is_late"] = kept[DELAY_COLUMN] >= LATE_THRESHOLD_MIN
+def drop_rows(stops: pd.DataFrame, remove: pd.Series, reason: str) -> pd.DataFrame:
+    """Remove the flagged rows, and print how many went and how many are left."""
+    kept = stops[~remove]
+    print(f"Removed, {reason}: {int(remove.sum()):,}  ->  left: {len(kept):,}")
     return kept
+
+
+def prepare_stops(month_rows: pd.DataFrame) -> pd.DataFrame:
+    """Build the shared base for P(late) and P(cancelled): one row per planned departure.
+
+    Follows the rules note, sections 9 and 10. The order matters:
+    1. rows with no planned departure go first, because the duplicate check
+       would treat their empty times as equal;
+    2. buses go before the duplicate check, so a bus can never be the copy that
+       is kept while a train with the same key is dropped;
+    3. extra copies of the same stop (same station, train number and planned
+       departure): the first is kept.
+    Adds is_cancelled (the departure flag only). Cancelled stops stay here,
+    because they are the events P(cancelled) counts.
+    """
+    stops = month_rows[STOP_COLUMNS]
+    print(f"Rows in the month: {len(stops):,}")
+    stops = drop_rows(stops, stops["departure_planned_time"].isna(), "no planned departure")
+    stops = drop_rows(stops, stops["train_type"].isin(DROPPED_TRAIN_TYPES),
+                      f"train type {', '.join(DROPPED_TRAIN_TYPES)}")
+    stops = drop_rows(stops, stops.duplicated(subset=TIMETABLE_KEY, keep="first"),
+                      "extra copy of the same stop")
+
+    base = stops.copy()
+    base["is_cancelled"] = base[CANCEL_COLUMN]
+    print(f"Base for both metrics: {len(base):,} stops, "
+          f"of which cancelled: {int(base['is_cancelled'].sum()):,}")
+    return base
+
+
+def late_stops(base: pd.DataFrame) -> pd.DataFrame:
+    """Stops whose lateness can be judged (the train ran, a delay was recorded), with is_late."""
+    running = drop_rows(base, base["is_cancelled"], "cancelled (leaves the late metric only)")
+    judged = drop_rows(running, running[DELAY_COLUMN].isna(), "no delay recorded").copy()
+    judged["is_late"] = judged[DELAY_COLUMN] >= LATE_THRESHOLD_MIN
+    return judged
 
 
 def late_summary(stops: pd.DataFrame, by: str, min_stops: int) -> pd.DataFrame:
