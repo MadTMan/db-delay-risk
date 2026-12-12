@@ -4,7 +4,7 @@
 
 An end-to-end data analysis project in Python. It estimates the probability that a scheduled stop departs at least 6 minutes late, tests that estimate on a month no method has seen, and lets the evidence decide whether machine learning is worth its extra complexity.
 
-**Status:** milestones 1 and 2 of 6 done; milestone 4 (baselines) is next. See [Project status](#project-status).
+**Status:** milestones 1–3 of 6 done (July); milestone 4 (baselines) is next. See [Project status](#project-status).
 
 ## The question
 
@@ -48,12 +48,25 @@ Starting with the simplest method that could work, and moving to a more complex 
 | Duplicates | 1,255 extra copies of the same stop (about 1 in 10,000). |
 | Planned times | 97.4% of stops belong to a service × station pair with a single planned hour across July. |
 
-**Cleaning rules decided** (applied in the next step, every removed row counted and printed):
+**Cleaning rules** (applied; every removed row counted and printed):
 
 - Stops with no planned departure are left out, since nobody boards there.
 - Buses (train type `Bus`) are left out; `SBH` is kept.
 - Extra copies of the same scheduled stop are dropped, keeping the first.
 - Extreme delays are kept: about 1 in 10,000 rows, too few to change the results.
+- A stop counts as cancelled when its departure is cancelled. Cancellations get their own rate and are left out of the late rate.
+
+## First findings (July, after cleaning)
+
+| Finding | Number |
+|---|---|
+| Stops analysed | 12,874,634, of which 4.4% cancelled |
+| Trains that ran and left 6+ minutes late | 16.3% |
+| ICE | Late 52.1% of the time |
+| S-Bahn | Late 12.0% of the time, but the most late stops (673,576) because it runs so often |
+| Stations | The train types stopping at a station account for about 28% of the differences between stations (5,217 stations with 200+ stops) |
+
+July only; whether this holds in other months is tested in milestone 4.
 
 ## Questions the analysis answers
 
@@ -85,8 +98,8 @@ Starting with the simplest method that could work, and moving to a more complex 
 | Milestone | Deliverable | Status |
 |---|---|---|
 | 1. Setup | Repository, environment, README, data loading | Done |
-| 2. Data checks | What the columns mean, duplicates, cancellations, cleaning rules | Done (rules decided; applied in the next step) |
-| 3. Late rate by train type and station | Which train types and stations are late most often | Analysed on July; write-up follows the rerun with the cleaning rules |
+| 2. Data checks | What the columns mean, duplicates, cancellations, cleaning rules | Done |
+| 3. Late rate by train type and station | Which train types and stations are late most often | Done (July) |
 | 4. Baselines | Naive guess, group rates, lookup table, scored on September | Next |
 | 5. Machine learning decision | Is machine learning needed? Written memo with evidence | Not started |
 | 6. Final write-up | Headline result, charts, limitations | Not started |
