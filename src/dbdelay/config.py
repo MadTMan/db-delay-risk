@@ -39,6 +39,7 @@ LINE_LEVEL_NAME = "type_line_station"
 LINE_LEVEL = ["train_type", "line_number", "eva"]
 UNKNOWN_LINE = "unknown"         # label for stops with no line_number (kept, never dropped)
 MIN_LATE_STOPS = 30              # P(late): fewest history stops a lookup group needs
+CANCEL_MIN_STOPS_MENU = [30, 100]  # P(cancelled): August chooses one (rules note, section 2)
 COUNTS_DIR = DATA_DIR / "counts" # monthly count tables (data/ is gitignored)
 
 # Months whose planned days the stops-per-day check covers (September is the test month).

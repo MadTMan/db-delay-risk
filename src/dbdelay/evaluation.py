@@ -18,6 +18,17 @@ def brier_by_day(is_late: pd.Series, prob: pd.Series, day: pd.Series) -> pd.Seri
     return squared_error.groupby(day).mean()
 
 
+def brier_from_counts(n: pd.Series, k: pd.Series, p: pd.Series | float) -> float:
+    """Brier score from group counts: n stops, k events, predicted probability p per group.
+
+    Each group adds k * (1 - p)^2 (events) + (n - k) * p^2 (non-events); the sum is
+    divided by all stops. p may also be one number for every group. Same answer as
+    scoring stop by stop, without the stops.
+    """
+    squared_errors = k * (1 - p) ** 2 + (n - k) * p ** 2
+    return float(squared_errors.sum() / n.sum())
+
+
 def compare_by_day(is_late: pd.Series, prob_a: pd.Series, prob_b: pd.Series,
                    day: pd.Series) -> pd.DataFrame:
     """Score two methods on the same stops each day. Positive gap means B was better."""
