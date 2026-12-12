@@ -1,0 +1,3 @@
+metric,window,min_stops
+late,B,30
+cancel,B,100

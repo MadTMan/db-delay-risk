@@ -1,9 +1,10 @@
-"""Scoring two prediction methods day by day (Brier score and a sign test)."""
+"""Scoring predictions: Brier score, log loss, calibration, and the daily sign test."""
 
+import numpy as np
 import pandas as pd
 from scipy.stats import binom
 
-from dbdelay.config import ALPHA
+from dbdelay.config import ALPHA, CALIBRATION_BINS, LOG_LOSS_CLIP
 
 
 def planned_day(stops: pd.DataFrame) -> pd.Series:
@@ -57,3 +58,37 @@ def summarise_days(daily: pd.DataFrame) -> dict:
         "wins_needed": min_wins_needed(len(decided)),
         "mean_daily_gap": daily["gap"].mean(),
     }
+
+
+def log_loss(is_event: pd.Series, prob: pd.Series,
+             clip: float = LOG_LOSS_CLIP) -> tuple[float, int]:
+    """Average log loss, and how many probabilities had to be clipped.
+
+    A history rate can be exactly 0 or 1, and log(0) is minus infinity, so probabilities
+    are kept inside [clip, 1 - clip] first.
+    """
+    p = prob.to_numpy(dtype=float)
+    clipped = int(((p < clip) | (p > 1 - clip)).sum())
+    p = np.clip(p, clip, 1 - clip)
+    y = is_event.to_numpy(dtype=float)
+    return float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))), clipped
+
+
+def calibration_table(is_event: pd.Series, prob: pd.Series,
+                      bins: int = CALIBRATION_BINS) -> pd.DataFrame:
+    """Per equal-width bin of predicted probability: stops, mean prediction, share that happened.
+
+    A prediction of exactly 1.0 goes into the last bin. Empty bins are left out.
+    """
+    bin_index = np.clip(np.floor(prob.to_numpy(dtype=float) * bins).astype(int), 0, bins - 1)
+    table = pd.DataFrame({"bin": bin_index, "prob": prob.to_numpy(dtype=float),
+                          "event": is_event.to_numpy(dtype=float)})
+    table = table.groupby("bin").agg(stops=("prob", "size"), mean_prob=("prob", "mean"),
+                                     share_event=("event", "mean"))
+    table["gap"] = (table["mean_prob"] - table["share_event"]).abs()
+    return table
+
+
+def calibration_gap(table: pd.DataFrame) -> float:
+    """Calibration gap (rules note, section 4): bin gaps averaged with stops as weights."""
+    return float((table["gap"] * table["stops"]).sum() / table["stops"].sum())

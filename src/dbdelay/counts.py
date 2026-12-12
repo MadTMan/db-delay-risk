@@ -72,13 +72,21 @@ def all_level_counts(base: pd.DataFrame, judged: pd.DataFrame) -> dict[str, pd.D
     return {name: group_counts(base, judged, keys) for name, keys in levels.items()}
 
 
-def counts_from_rows(month_rows: pd.DataFrame) -> dict[str, pd.DataFrame]:
-    """Clean one month's rows and count them at every level (the steps after loading)."""
+def clean_month(month_rows: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """The cleaning steps after loading: the shared base and the judged (late-metric) stops.
+
+    Every user of a month's stops (counts, scoring) goes through here, so cleaning is identical.
+    """
     base = prepare_stops(month_rows)
     check_no_missing_keys(base)
     base = add_daytype(label_unknown_lines(base))
     judged = late_stops(base)
-    return all_level_counts(base, judged)
+    return base, judged
+
+
+def counts_from_rows(month_rows: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """Clean one month's rows and count them at every level (the steps after loading)."""
+    return all_level_counts(*clean_month(month_rows))
 
 
 def month_counts(month: str) -> dict[str, pd.DataFrame]:

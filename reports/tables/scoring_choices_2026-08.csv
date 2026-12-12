@@ -1,0 +1,4 @@
+menu,default,alternative,days_decided,b_wins,wins_needed,mean_daily_gap,days,alternative_replaces,chosen
+P(late) window,"late, window A, minimum 30","late, window B, minimum 30",31,31,21,0.004155912644267784,31,True,"late, window B, minimum 30"
+P(cancelled) window,"cancel, window A, minimum 30","cancel, window B, minimum 30",31,26,21,0.0010528596264045452,31,True,"cancel, window B, minimum 30"
+P(cancelled) minimum,"cancel, window A, minimum 30","cancel, window A, minimum 100",31,29,21,0.00036135357293603,31,True,"cancel, window A, minimum 100"

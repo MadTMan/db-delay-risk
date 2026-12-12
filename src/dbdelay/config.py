@@ -47,3 +47,9 @@ DAY_CHECK_MONTHS = ["2026-04", "2026-05", "2026-06", "2026-07", "2026-08"]
 COUNT_MONTHS = DAY_CHECK_MONTHS  # monthly lookup counts: every month before the test month
 
 ALPHA = 0.05  # accepted chance that ML "wins" by pure luck
+
+# Scoring on August (rules note, sections 1-3 and 11). September is never scored here.
+CHOOSE_MONTH = "2026-08"   # the month that settles the open choices
+DEFAULT_WINDOW = "A"       # history window default; "B" must beat it on the daily sign test
+LOG_LOSS_CLIP = 1e-4       # log loss only: probabilities kept inside [clip, 1 - clip]
+CALIBRATION_BINS = 10      # equal-width bins 0-10%, ..., 90-100% (rules note, section 4)
