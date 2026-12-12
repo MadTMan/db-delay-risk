@@ -21,12 +21,28 @@ DROPPED_TRAIN_TYPES = ["Bus"]            # SBH stays
 TIMETABLE_KEY = ["eva", "train_number", "departure_planned_time"]  # one planned stop
 
 STOP_COLUMNS = [
-    "train_type", "train_number", "eva", "station_name",
+    "train_type", "train_number", "line_number", "eva", "station_name",
     DELAY_COLUMN, CANCEL_COLUMN,
     *PLANNED_TIME_COLUMNS,
 ]
 
+# Lookup with fallback (rules note, section 2): level name -> key columns, finest first.
+LOOKUP_LEVELS = {
+    "service_station_daytype": ["train_type", "train_number", "eva", "daytype"],
+    "service_station": ["train_type", "train_number", "eva"],
+    "type_station": ["train_type", "eva"],
+    "type": ["train_type"],
+    "overall": [],
+}
+# Not a fallback level: an extra count table for task 3e (expected rate from type + line).
+LINE_LEVEL_NAME = "type_line_station"
+LINE_LEVEL = ["train_type", "line_number", "eva"]
+UNKNOWN_LINE = "unknown"         # label for stops with no line_number (kept, never dropped)
+MIN_LATE_STOPS = 30              # P(late): fewest history stops a lookup group needs
+COUNTS_DIR = DATA_DIR / "counts" # monthly count tables (data/ is gitignored)
+
 # Months whose planned days the stops-per-day check covers (September is the test month).
 DAY_CHECK_MONTHS = ["2026-04", "2026-05", "2026-06", "2026-07", "2026-08"]
+COUNT_MONTHS = DAY_CHECK_MONTHS  # monthly lookup counts: every month before the test month
 
 ALPHA = 0.05  # accepted chance that ML "wins" by pure luck
