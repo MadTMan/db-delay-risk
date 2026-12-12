@@ -135,3 +135,16 @@ The table "does one month predict the next" uses April to August only. September
 - **Note for the limitations:** rows with no planned time at all range from 5
   (September) to 491,821 (July) per file. They have no planned departure, so they are
   removed anyway (section 9), but files may not be equally complete.
+
+## 11. Clarification (2026-12-12, before any August scoring)
+
+Added after the note was finalised, before any lookup is scored on August. Nothing above
+changes. Sections 1 and 2 give P(cancelled) two menus but do not say how they are tested
+together. They are tested one at a time, each against its own default while the other stays
+at its default:
+
+- History window: B against A, both at minimum 30 stops.
+- Minimum stops: 100 against 30, both under window A.
+
+Each alternative replaces its default only if it passes the daily sign test on August
+(section 3). The final P(cancelled) setting combines the two results.
