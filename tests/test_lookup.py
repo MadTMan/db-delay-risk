@@ -114,6 +114,7 @@ def fake_month(month: str, seed: int) -> pd.DataFrame:
         "train_type": rng.choice(["RE", "ICE", "S"], n),
         "train_number": rng.choice([str(x) for x in range(10)], n, p=NUMBER_WEIGHTS),
         "line_number": rng.choice(["L1", None], n),
+        "train_line_station_num": rng.integers(1, 20, n),
         "eva": rng.choice([str(x) for x in range(100, 104)], n),
         "station_name": "A", "delay_in_min": rng.exponential(4, n),
         "departure_is_canceled": rng.random(n) < 0.05,

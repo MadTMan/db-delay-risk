@@ -17,8 +17,7 @@ from dbdelay.config import (
 )
 from dbdelay.counts import COUNT_COLUMNS, add_counts, load_counts
 from dbdelay.evaluation import (
-    brier_by_day, calibration_gap, calibration_table, compare_by_day, log_loss, planned_day,
-    summarise_days,
+    brier_by_day, compare_by_day, planned_day, prediction_scores, summarise_days,
 )
 from dbdelay.stability import METRIC_COLUMNS, check_key_dtypes, history_months
 
@@ -144,13 +143,8 @@ def score_prediction(outcomes: pd.DataFrame,
                      group_prob: np.ndarray) -> tuple[dict, pd.Series, pd.DataFrame]:
     """Monthly scores, daily Brier and calibration table of one prediction per finest group."""
     prob = pd.Series(group_prob[outcomes["group_id"].to_numpy()], index=outcomes.index)
-    event = outcomes["event"]
-    loss, clipped = log_loss(event, prob)
-    calibration = calibration_table(event, prob)
-    scores = {"stops": len(event), "brier": float(((prob - event) ** 2).mean()),
-              "log_loss": loss, "clipped": clipped,
-              "calibration_gap": calibration_gap(calibration)}
-    return scores, brier_by_day(event, prob, outcomes["day"]), calibration
+    scores, calibration = prediction_scores(outcomes["event"], prob)
+    return scores, brier_by_day(outcomes["event"], prob, outcomes["day"]), calibration
 
 
 def rung_shares(outcomes: pd.DataFrame, group_rung: np.ndarray) -> pd.DataFrame:

@@ -87,6 +87,7 @@ def test_load_month() -> None:
 def fake_stops(rows: list[dict]) -> pd.DataFrame:
     """A small stops table with every column prepare_stops needs."""
     defaults = {"train_type": "RE", "train_number": "1", "line_number": "RE1", "eva": "100",
+                "train_line_station_num": 1,
                 "station_name": "A",
                 "delay_in_min": 0.0, "departure_is_canceled": False,
                 "departure_planned_time": T("2026-07-15 10:00"), "arrival_planned_time": NO_TIME}

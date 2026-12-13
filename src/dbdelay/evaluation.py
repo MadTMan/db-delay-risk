@@ -92,3 +92,15 @@ def calibration_table(is_event: pd.Series, prob: pd.Series,
 def calibration_gap(table: pd.DataFrame) -> float:
     """Calibration gap (rules note, section 4): bin gaps averaged with stops as weights."""
     return float((table["gap"] * table["stops"]).sum() / table["stops"].sum())
+
+
+def prediction_scores(is_event: pd.Series, prob: pd.Series) -> tuple[dict, pd.DataFrame]:
+    """Monthly scores of one prediction per stop (Brier, log loss, calibration gap),
+    plus its calibration table."""
+    loss, clipped = log_loss(is_event, prob)
+    calibration = calibration_table(is_event, prob)
+    scores = {"stops": len(is_event),
+              "brier": float(((prob - is_event.astype(float)) ** 2).mean()),
+              "log_loss": loss, "clipped": clipped,
+              "calibration_gap": calibration_gap(calibration)}
+    return scores, calibration

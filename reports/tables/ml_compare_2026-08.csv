@@ -1,0 +1,3 @@
+method,stops,brier,log_loss,clipped,calibration_gap,brier_ratio_to_lookup,meets_brier_bar,days_decided,b_wins,wins_needed,mean_daily_gap,days,passes_sign_test
+lookup,12515099,0.11474203895720314,0.3838240282095637,951198,0.01716342451774907,1.0,False,,,,,,
+ml,12515099,0.113396135435645,0.3696375546035312,0,0.010958585327687544,0.9882701794931487,False,31.0,26.0,21.0,0.0014308634492482362,31.0,True
