@@ -148,3 +148,20 @@ at its default:
 
 Each alternative replaces its default only if it passes the daily sign test on August
 (section 3). The final P(cancelled) setting combines the two results.
+
+## 12. Machine learning settings (2026-12-13, before any model is trained)
+
+Fixed now; nothing here is tuned on August. Section 5's "Choosing" stage only reports for
+machine learning: no machine learning setting is chosen on August.
+
+- Model: gradient boosting (scikit-learn HistGradientBoostingClassifier), log loss,
+  learning rate 0.1, up to 1,000 rounds, early stopping after 20 rounds without
+  improvement, random_state 0, other settings default.
+- Validation for early stopping: the last 7 planned days of the training month; the model
+  fitted on the earlier days is final (no refit on the full month).
+- Inputs: train type; planned hour; weekday; stop number in the ride; and for each of
+  service × station × daytype, service × station, type × station, type, and
+  type × line × station: the history late rate and history stops per month, from the
+  months before the row's month (window B, chosen on August).
+- Not inputs: raw train number, station, line or destination (they enter through the
+  rates); anything from the row's own month.
