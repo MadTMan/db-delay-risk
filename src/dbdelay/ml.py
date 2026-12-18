@@ -61,10 +61,11 @@ def predict(model: HistGradientBoostingClassifier, table: pd.DataFrame) -> np.nd
 
 
 def compare_methods(table: pd.DataFrame, ml_prob: np.ndarray) -> dict[str, pd.DataFrame]:
-    """Lookup (method A) vs ML (method B) on the same stops. Reported only; decides nothing.
+    """Lookup (method A) vs ML (method B) on the same stops.
 
-    Returns one row per method (scores, Brier ratio to the lookup, the 0.95 bar and the
-    daily sign test on the ML row), the daily Brier of both, and both calibration tables.
+    Returns one row per method (scores, Brier ratio to the lookup and rule 1's bar; on the
+    ML row also the daily sign test (rule 2) and calibrated_as_well (rule 3)), the daily
+    Brier of both, and both calibration tables. ml_wins turns the ML row into the verdict.
     """
     is_late, day = table["is_late"], table["day"]
     probs = {"lookup": table["lookup_prob"],
@@ -86,7 +87,43 @@ def compare_methods(table: pd.DataFrame, ml_prob: np.ndarray) -> dict[str, pd.Da
                                                                    sign_test["wins_needed"])
                           }.items():
         methods.loc["ml", column] = value
+    gaps = methods["calibration_gap"]
+    methods.loc["ml", "calibrated_as_well"] = gaps["ml"] <= gaps["lookup"]   # equal gaps pass
     daily = daily.rename(columns={"brier_a": "brier_lookup", "brier_b": "brier_ml"})
     return {"methods": methods.reset_index(),
             "daily": daily.rename_axis("day").reset_index(),
             "calibration": pd.concat(calibrations, ignore_index=True)}
+
+
+# Rules note section 4: machine learning replaces the lookup only if all three hold.
+ML_RULES = {
+    "meets_brier_bar": f"1. ML Brier <= {ML_BRIER_BAR} x lookup Brier",
+    "passes_sign_test": "2. ML wins enough days in the daily sign test",
+    "calibrated_as_well": "3. ML calibration gap <= lookup calibration gap",
+}
+
+
+def ml_rule_results(methods: pd.DataFrame) -> dict[str, bool]:
+    """Each rule of rules note 4, read from the ML row of compare_methods (plain True/False).
+
+    The lookup row holds no rule values, so only the ML row is read.
+    """
+    ml_row = methods.set_index("method").loc["ml"]
+    results = {}
+    for rule in ML_RULES:
+        assert ml_row[rule] in (True, False), f"{rule} is {ml_row[rule]!r}, not True or False"
+        results[rule] = bool(ml_row[rule])
+    return results
+
+
+def ml_wins(methods: pd.DataFrame) -> bool:
+    """The verdict: True only if all three rules hold."""
+    return all(ml_rule_results(methods).values())
+
+
+def verdict_lines(methods: pd.DataFrame) -> list[str]:
+    """Each rule with yes/no, then the verdict in one plain line."""
+    lines = [f"{ML_RULES[rule]}: {'yes' if passed else 'no'}"
+             for rule, passed in ml_rule_results(methods).items()]
+    lines.append(f"ML replaces the lookup: {'yes' if ml_wins(methods) else 'no'}")
+    return lines

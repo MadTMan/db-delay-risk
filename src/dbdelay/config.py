@@ -72,3 +72,8 @@ ML_MODEL_SETTINGS = {
     "early_stopping": True, "n_iter_no_change": 20, "random_state": 0,
 }  # every other setting is scikit-learn's default
 ML_BRIER_BAR = 0.95           # rule 1 of rules note 4: ML Brier <= 0.95 x lookup Brier
+
+# The September test (task 19; rules note sections 1, 4-6 and 12). Scored once.
+TEST_MONTH = "2026-09"            # the test month: read for the first time in task 19
+ML_TEST_TRAIN_MONTH = "2026-08"   # retraining rows for the test (ML_TRAIN_MONTH records task 18)
+ML_TEST_DIR = ML_DIR / "test"     # task 19 tables only, so task 18's files are never overwritten
