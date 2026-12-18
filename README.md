@@ -4,7 +4,7 @@
 
 An end-to-end data analysis project in Python. It estimates the probability that a scheduled stop departs at least 6 minutes late, tests that estimate on a month no method has seen, and lets the evidence decide whether machine learning is worth its extra complexity.
 
-**Status:** milestones 1–3 of 6 done (July); milestone 4 (baselines) is next. See [Project status](#project-status).
+**Status:** milestones 1–5 of 6 done; the September test is scored and machine learning was not adopted. Milestone 6 (final write-up) is next. See [Project status](#project-status).
 
 ## The question
 
@@ -16,7 +16,19 @@ Cancellations are a different risk from lateness, so they get their own number: 
 
 ## Headline result
 
-> **Not measured yet.** This section holds the September results: how much better the chosen method is than a naive guess, and whether machine learning was worth it.
+Scored on September 2026, a month no method had seen (12,896,686 stops of trains that ran):
+
+| Method | Brier score (lower is better) | vs naive guess |
+|---|---|---|
+| Naive guess (one overall rate) | 0.13612 | – |
+| Train type | 0.12952 | 4.9% better |
+| Train type × station | 0.12270 | 9.9% better |
+| **Lookup table with fallback** | **0.11510** | **15.4% better** |
+| Machine learning (gradient boosting) | 0.11399 | 16.3% better |
+
+**A simple lookup of past late rates does most of the work. Machine learning is better, but only by 1.0%**, well short of the 5% bar fixed in advance. It did win on 27 of 30 days and was better calibrated. **Decision: keep the lookup**, because the extra complexity buys too little. August, the month used to choose the methods, showed the same picture (1.2%).
+
+Cancellations are harder to predict: the cancellation lookup beats the naive guess by only about 2% in September, and in August it was slightly worse than the naive guess.
 
 ## Approach
 
@@ -37,7 +49,7 @@ Starting with the simplest method that could work, and moving to a more complex 
 2. It wins on enough September days in a daily sign test (5% significance level).
 3. Its calibration gap is no larger than the lookup's.
 
-**Honest testing.** Earlier months are for learning, August is for choosing between methods, and September is scored once, at the end. The split is by time, never random, because a random split leaks the future into the past. Methods are compared day by day, because stops on the same day or the same journey are late together and are not independent evidence.
+**Honest testing.** Earlier months are for learning, August is for choosing between methods, and September is scored at the end, with every setting fixed beforehand in [docs/rules_note.md](docs/rules_note.md). The split is by time, never random, because a random split leaks the future into the past. Methods are compared day by day, because stops on the same day or the same journey are late together and are not independent evidence. The September code was committed and pushed before it ran, and the notebook records that commit. The test was run more than once with that same code; two full runs gave identical scores, and no setting was changed after seeing September.
 
 ## What the data checks show (July)
 
@@ -66,7 +78,7 @@ Starting with the simplest method that could work, and moving to a more complex 
 | S-Bahn | Late 12.0% of the time, but the most late stops (673,576) because it runs so often |
 | Stations | The train types stopping at a station account for about 28% of the differences between stations (5,217 stations with 200+ stops) |
 
-July only; whether this holds in other months is tested in milestone 4.
+July only. Later months were used to test the methods (see [Headline result](#headline-result)), not to repeat these July rankings.
 
 ## Questions the analysis answers
 
@@ -100,9 +112,9 @@ July only; whether this holds in other months is tested in milestone 4.
 | 1. Setup | Repository, environment, README, data loading | Done |
 | 2. Data checks | What the columns mean, duplicates, cancellations, cleaning rules | Done |
 | 3. Late rate by train type and station | Which train types and stations are late most often | Done (July) |
-| 4. Baselines | Naive guess, group rates, lookup table, scored on September | Next |
-| 5. Machine learning decision | Is machine learning needed? Written memo with evidence | Not started |
-| 6. Final write-up | Headline result, charts, limitations | Not started |
+| 4. Baselines | Naive guess, group rates, lookup table, scored on September | Done |
+| 5. Machine learning decision | Is machine learning needed? Decided by the rule fixed in advance | Done: not adopted (1.0% better, bar 5%) |
+| 6. Final write-up | Headline result, charts, limitations | Next |
 
 ## Repository structure
 
@@ -113,8 +125,11 @@ db-delay-risk/
   requirements.txt
   .gitignore
   data/              raw data files, not committed
-  notebooks/         01_analysis.ipynb, 02_data_checks.ipynb
-  src/dbdelay/       settings, loading, cleaning and scoring code
+  docs/rules_note.md the rules fixed before scoring
+  notebooks/         01 analysis, 02 data checks, 03 baselines, 04 stability,
+                     05 August scoring, 06 ML on August, 07 September test
+  src/dbdelay/       settings, loading, cleaning, lookup, model and scoring code
+  tests/             small tests on made-up data
   reports/figures/   saved charts
   reports/tables/    saved tables
 ```
@@ -138,13 +153,16 @@ Download the six data files listed above into `data/`, open a notebook in `noteb
 - Six months (April to September) cannot show winter effects such as snow and ice.
 - The patterns found describe when delays happen, not why they happen.
 - Predictions use only schedule information known in advance, not the delay already seen earlier on the same journey.
+- The lookup is overconfident at the top: stops it gave about 94% were late 86% of the time.
+- The cancellation lookup is overconfident in the middle: stops given 13–44% were cancelled 8–29% of the time. It also changed from worse than the naive guess (August) to slightly better (September), so its value is not stable.
+- There is no October file, so September stops that were filed in October are missing (likely around 0.01% of stops; not measured).
 
 ## Next steps
 
 - A separate live version could use the delay already seen earlier on the same journey. That is a different question from this project's planning-time prediction.
 - Check how sensitive the results are to the lateness threshold (3 and 15 minutes).
 - Add weather data.
-- Add automated tests and a data download script.
+- Add a data download script.
 
 ## Credits
 
