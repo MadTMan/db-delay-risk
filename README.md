@@ -159,10 +159,21 @@ Download the six data files listed above into `data/`, open a notebook in `noteb
 
 ## Next steps
 
-- A separate live version could use the delay already seen earlier on the same journey. That is a different question from this project's planning-time prediction.
-- Check how sensitive the results are to the lateness threshold (3 and 15 minutes).
-- Add weather data.
-- Add a data download script.
+**Phase 2: data engineering and MLOps (planned).** Turn the analysis into a small,
+repeatable service that deploys the method that won, the lookup:
+
+1. CI: run the tests automatically on every push (GitHub Actions).
+2. Download script: fetch the monthly files and check their columns and row counts.
+3. Pipeline as code: one command per month runs cleaning → counts → lookup.
+4. Data quality gates: the pipeline stops when a check fails.
+5. Serve the lookup: a small API (service, station, time → P(late), P(cancelled)), packaged with Docker.
+6. Monthly refresh and monitoring: score each new month and flag when accuracy drops.
+7. Experiment tracking, only if a model is ever adopted.
+
+**Analysis extensions:**
+- A live version that uses the delay already seen earlier on the same journey (a different question from this project's planning-time prediction).
+- How sensitive the results are to the lateness threshold (3 and 15 minutes).
+- Weather data.
 
 ## Credits
 
