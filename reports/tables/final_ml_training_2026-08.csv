@@ -1,0 +1,2 @@
+training_rows,validation_rows,first_validation_day,last_validation_day,iterations,best_iteration,training_log_loss,validation_log_loss,best_validation_log_loss
+9716460,2798639,2026-08-25,2026-08-31,281,261,0.3494843087550494,0.34507845501961615,0.34506018015865425
