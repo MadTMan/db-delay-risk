@@ -26,3 +26,10 @@ docs/learning_notes.html
 
 # private LinkedIn drafts and carousel
 linkedin/
+
+# graphify output (rebuildable)
+graphify-out/
+
+# exported Claude chats (private)
+/20??-??-??-??????-*.txt
+*-chat.txt
