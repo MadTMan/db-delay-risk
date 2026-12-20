@@ -4,7 +4,7 @@
 
 An end-to-end data analysis project in Python. It estimates the probability that a scheduled stop departs at least 6 minutes late, tests that estimate on a month no method has seen, and lets the evidence decide whether machine learning is worth its extra complexity.
 
-**Status:** milestones 1–5 of 6 done; the September test is scored and machine learning was not adopted. Milestone 6 (final write-up) is next. See [Project status](#project-status).
+**Status:** all 6 milestones done. The September test is scored and machine learning was not adopted. See [Project status](#project-status).
 
 ## The question
 
@@ -21,14 +21,26 @@ Scored on September 2026, a month no method had seen (12,896,686 stops of trains
 | Method | Brier score (lower is better) | vs naive guess |
 |---|---|---|
 | Naive guess (one overall rate) | 0.13612 | – |
-| Train type | 0.12952 | 4.9% better |
+| Train type | 0.12952 | 4.8% better |
 | Train type × station | 0.12270 | 9.9% better |
 | **Lookup table with fallback** | **0.11510** | **15.4% better** |
 | Machine learning (gradient boosting) | 0.11399 | 16.3% better |
 
+![Bar chart of improvement over one overall late rate: train type 4.8%, train type and station 9.9%, service and station 15.0%, lookup with fallback 15.4%, machine learning 16.3%, short of the line at 5% better than the lookup](reports/figures/final_method_ladder_2026-09.png)
+
 **A simple lookup of past late rates does most of the work. Machine learning is better, but only by 1.0%**, well short of the 5% bar fixed in advance. It did win on 27 of 30 days and was better calibrated. **Decision: keep the lookup**, because the extra complexity buys too little. August, the month used to choose the methods, showed the same picture (1.2%).
 
 Cancellations are harder to predict: the cancellation lookup beats the naive guess by only about 2% in September, and in August it was slightly worse than the naive guess.
+
+### Evidence
+
+**Day by day.** Machine learning beat the lookup on 27 of 30 days, usually by a small margin. Its biggest gains were on weekends.
+
+![Bar chart of machine learning's daily gain over the lookup in September 2026: ahead on 27 of 30 days, with the largest gains on weekends](reports/figures/final_daily_gap_2026-09.png)
+
+**Calibration.** When a method says 30%, about 30% of those stops should be late. Both methods come close, but both predict too high for the riskiest stops, the lookup more so.
+
+<img src="reports/figures/final_calibration_2026-09.png" width="560" alt="Calibration chart: predicted probability against actual share late for the lookup and machine learning, both near the diagonal and below it at high probabilities">
 
 ## Approach
 
@@ -114,7 +126,7 @@ July only. Later months were used to test the methods (see [Headline result](#he
 | 3. Late rate by train type and station | Which train types and stations are late most often | Done (July) |
 | 4. Baselines | Naive guess, group rates, lookup table, scored on September | Done |
 | 5. Machine learning decision | Is machine learning needed? Decided by the rule fixed in advance | Done: not adopted (1.0% better, bar 5%) |
-| 6. Final write-up | Headline result, charts, limitations | Next |
+| 6. Final write-up | Headline result, charts, limitations | Done |
 
 ## Repository structure
 
@@ -127,7 +139,8 @@ db-delay-risk/
   data/              raw data files, not committed
   docs/rules_note.md the rules fixed before scoring
   notebooks/         01 analysis, 02 data checks, 03 baselines, 04 stability,
-                     05 August scoring, 06 ML on August, 07 September test
+                     05 August scoring, 06 ML on August, 07 September test,
+                     08 final figures
   src/dbdelay/       settings, loading, cleaning, lookup, model and scoring code
   tests/             small tests on made-up data
   reports/figures/   saved charts
@@ -153,6 +166,7 @@ Download the six data files listed above into `data/`, open a notebook in `noteb
 - Six months (April to September) cannot show winter effects such as snow and ice.
 - The patterns found describe when delays happen, not why they happen.
 - Predictions use only schedule information known in advance, not the delay already seen earlier on the same journey.
+- Only one machine learning model was tested, with settings fixed in advance. Other models, or new information such as live delays or weather, might do better.
 - The lookup is overconfident at the top: stops it gave about 94% were late 86% of the time.
 - The cancellation lookup is overconfident in the middle: stops given 13–44% were cancelled 8–29% of the time. It also changed from worse than the naive guess (August) to slightly better (September), so its value is not stable.
 - There is no October file, so September stops that were filed in October are missing (likely around 0.01% of stops; not measured).
